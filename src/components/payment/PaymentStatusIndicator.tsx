@@ -61,17 +61,20 @@ export function PaymentStatusIndicator() {
   }
 
   return (
+    // On a phone the header has no room for the words: icons and the count only, with the
+    // words kept for screen readers.
     <div className="flex items-center gap-2">
       {processingPayments > 0 && (
         <Badge variant="secondary" className="animate-pulse">
-          <CreditCard className="h-3 w-3 mr-1" />
-          Processing
+          <CreditCard className="h-3 w-3 sm:mr-1" aria-hidden="true" />
+          <span className="sr-only sm:not-sr-only">Processing</span>
         </Badge>
       )}
       {pendingPayments > 0 && (
         <Badge variant="outline">
-          <Clock className="h-3 w-3 mr-1" />
-          {pendingPayments} Pending
+          <Clock className="h-3 w-3 mr-1" aria-hidden="true" />
+          {pendingPayments}
+          <span className="sr-only sm:not-sr-only">&nbsp;Pending</span>
         </Badge>
       )}
     </div>
