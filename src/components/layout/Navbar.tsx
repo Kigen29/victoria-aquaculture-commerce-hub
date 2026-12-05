@@ -14,6 +14,15 @@ import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
 import { PaymentStatusIndicator } from "@/components/payment/PaymentStatusIndicator";
 
+// Each item links straight to its page (not via a redirect such as /aboutus).
+const NAV_LINKS = [
+  ['Home', '/'],
+  ['Shop', '/shop'],
+  ['Blog', '/blog'],
+  ['About Us', '/about'],
+  ['Contact', '/contact'],
+] as const;
+
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const { user, profile, signOut } = useAuth();
@@ -24,20 +33,24 @@ const Navbar = () => {
     <header className="sticky top-0 z-50 w-full border-b bg-white/80 backdrop-blur-md">
       <div className="container mx-auto flex h-auto items-center justify-between px-4">
         {/* Logo */}
-        <Link to="/" className="flex-shrink-0 h-12 lg:h-40">
+        {/* A fixed box (the logo's 546x457 ratio), so the header keeps its layout even
+            before or without the image: its alt text cannot push the icons off a phone screen. */}
+        <Link to="/" className="flex-shrink-0 h-12 w-[57px] lg:h-40 lg:w-[191px] overflow-hidden">
           <img
             src="/lovable-uploads/Lake_Victoria_Aquaculture_Logo-removebg-preview.png"
             alt="Lake Victoria Aquaculture Logo"
-            className="h-full w-auto object-contain"
+            width={546}
+            height={457}
+            className="h-full w-full object-contain"
           />
         </Link>
 
         {/* Desktop nav */}
         <nav className="hidden md:flex items-center gap-6">
-          {['Home', 'Shop', 'Blog', 'About Us', 'Contact'].map((label) => (
+          {NAV_LINKS.map(([label, to]) => (
             <Link
               key={label}
-              to={label === 'Home' ? '/' : `/${label.toLowerCase().replace(/ /g, '')}`}
+              to={to}
               className="text-sm font-medium transition-colors hover:text-aqua-700"
             >
               {label}
@@ -104,10 +117,10 @@ const Navbar = () => {
       {isOpen && (
         <div className="container mx-auto md:hidden py-4 px-4 animate-fade-in">
           <nav className="flex flex-col gap-4">
-            {['Home', 'Shop', 'Blog', 'About Us', 'Contact'].map((label) => (
+            {NAV_LINKS.map(([label, to]) => (
               <Link
                 key={label}
-                to={label === 'Home' ? '/' : `/${label.toLowerCase().replace(/ /g, '')}`}
+                to={to}
                 className="text-sm font-medium transition-colors hover:text-aqua-700"
                 onClick={() => setIsOpen(false)}
               >
