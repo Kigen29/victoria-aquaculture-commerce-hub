@@ -24,7 +24,7 @@ const BlogPost = () => {
   const [post, setPost] = useState<BlogPost | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  usePageMeta({ title: post?.title ?? "Blog", description: post?.content, image: post?.featured_image });
+  usePageMeta({ title: post?.title ?? (error ? "Blog" : undefined), description: post?.content, image: post?.featured_image });
 
   useEffect(() => {
     const fetchPost = async () => {

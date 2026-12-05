@@ -29,7 +29,7 @@ const Footer = () => {
               alt="Lake Victoria Aquaculture Logo" 
               className="h-16 w-auto mb-4"
             />
-            <h3 className="text-xl font-bold mb-4">Lake Victoria Aquaculture</h3>
+            <p className="text-xl font-bold mb-4">Lake Victoria Aquaculture</p>
             <p className="text-gray-300 mb-4">
               Ocean of Quality
             </p>
@@ -47,7 +47,7 @@ const Footer = () => {
           </div>
 
           <div>
-            <h3 className="text-lg font-semibold mb-4">Quick Links</h3>
+            <h2 className="text-lg font-semibold mb-4">Quick Links</h2>
             <ul className="space-y-2">
               <li>
                 <Link to="/" className="text-gray-300 hover:text-white">
@@ -78,7 +78,7 @@ const Footer = () => {
           </div>
 
           <div>
-            <h3 className="text-lg font-semibold mb-4">Customer Service</h3>
+            <h2 className="text-lg font-semibold mb-4">Customer Service</h2>
             <ul className="space-y-2">
               {pages && pages.length > 0 ? (
                 pages.map((page) => (
@@ -97,7 +97,7 @@ const Footer = () => {
           <div>
             <NewsletterForm />
             <div className="mt-6">
-              <h3 className="text-lg font-semibold mb-2">Contact Us</h3>
+              <h2 className="text-lg font-semibold mb-2">Contact Us</h2>
               <div className="space-y-3">
                 <p className="flex items-center text-gray-300">
                   <Mail size={16} className="mr-2" />

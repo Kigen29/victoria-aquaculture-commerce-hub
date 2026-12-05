@@ -36,7 +36,10 @@ const BUSY = config.busySelector ?? ".animate-pulse, .animate-spin, [aria-busy='
 // ... and, if the app manages its head with react-helmet-async, its tags are in place.
 const READY = config.readySelector ?? "head [data-rh]";
 
-const shell = readFileSync(join(DIST, "index.html"), "utf8");
+// On a second run over the same dist, index.html is already a prerendered page; the
+// untouched shell is the app.html the first run saved.
+const index = readFileSync(join(DIST, "index.html"), "utf8");
+const shell = index.includes("data-prerendered=") && existsSync(join(DIST, "app.html")) ? readFileSync(join(DIST, "app.html"), "utf8") : index;
 writeFileSync(join(DIST, "app.html"), shell);
 if (!existsSync(join(DIST, "404.html"))) writeFileSync(join(DIST, "404.html"), shell);
 

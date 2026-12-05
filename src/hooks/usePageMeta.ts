@@ -6,7 +6,11 @@ const BRAND = "Lake Victoria Aquaculture";
 const DEFAULT_IMAGE = `${SITE}/lovable-uploads/Lake_Victoria_Aquaculture_Logo-removebg-preview.png`;
 
 interface PageMeta {
-  /** Page-specific title; the brand is appended unless it is already there. */
+  /**
+   * Page-specific title; the brand is appended when the result still fits. Leave it undefined
+   * while the page's data is loading: the tags already in place (the prerendered page's own,
+   * or the previous page's) are kept until it arrives, instead of flashing the default title.
+   */
   title?: string;
   /** Up to ~155 characters; longer text is trimmed at a word boundary. */
   description?: string;
@@ -52,13 +56,10 @@ export function usePageMeta({ title, description, image, noIndex = false }: Page
   const { pathname } = useLocation();
 
   useEffect(() => {
+    if (!title) return;
     // Google shows roughly 60 characters; add the brand only when the result still fits.
-    const branded = title ? `${title} | ${BRAND}` : "";
-    const fullTitle = !title
-      ? `Fresh Tilapia & Fish Delivered | ${BRAND}`
-      : title.includes(BRAND) || branded.length > 60
-        ? title
-        : branded;
+    const branded = `${title} | ${BRAND}`;
+    const fullTitle = title.includes(BRAND) || branded.length > 60 ? title : branded;
     const path = pathname === "/" ? "/" : pathname.replace(/\/+$/, "");
     const url = `${SITE}${path}`;
     const img = image ? (image.startsWith("http") ? image : `${SITE}${image.startsWith("/") ? "" : "/"}${image}`) : DEFAULT_IMAGE;
