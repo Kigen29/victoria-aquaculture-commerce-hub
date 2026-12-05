@@ -11,6 +11,13 @@
  * landmark twice, and a wide element in it made the page scroll sideways on a phone. Content
  * in a shadow root is not in the document's HTML or its querySelector results, and a fixed
  * box never widens the page.
+ *
+ * Until the swap the visitor is using the prerendered page, which has no event handlers:
+ * - a link click is left alone, so the browser loads that (prerendered) page;
+ * - any other click is held back, the app is swapped in, and the click is replayed on the
+ *   same element of the live app (a menu button, "Add to cart");
+ * - focusing a form field swaps at once and moves focus to the live field, so nothing typed
+ *   into the prerendered one is lost.
  */
 export function bootOverPrerendered(container: HTMLElement, render: (el: HTMLElement) => void) {
   // "*" marks the prerendered 404 page, which is served at any unknown URL.
@@ -32,24 +39,67 @@ export function bootOverPrerendered(container: HTMLElement, render: (el: HTMLEle
   container.after(host);
   render(next);
 
-  // The prerendered page has no event handlers, so the first time the visitor interacts with
-  // it, show the live app at once rather than letting a click on a button go nowhere.
-  let interacted = false;
-  const interact = () => { interacted = true; };
-  for (const type of ["pointerdown", "keydown", "touchstart"]) container.addEventListener(type, interact, { once: true, capture: true });
-
-  const started = performance.now();
+  let swapped = false;
   const swap = () => {
-    const loading = next.querySelector(".animate-pulse, .animate-spin");
-    if (!next.hasChildNodes() || (loading && !interacted && performance.now() - started < 4000)) {
-      setTimeout(swap, interacted ? 16 : 50);
-      return;
-    }
+    if (swapped) return;
+    swapped = true;
     container.replaceWith(next); // React's event listeners live on `next`, so they move with it
     host.remove();
     next.id = "root";
     // Moving a video out of the shadow root pauses it; resume the ones meant to autoplay.
     for (const video of next.querySelectorAll("video")) if (video.autoplay && video.paused) video.play().catch(() => {});
   };
-  swap();
+
+  // Finds the element of the live app at the same place as `el` in the prerendered page, once
+  // the two match there (same tag and text), and hands it to `act`. The app may not have
+  // rendered that part yet (a product list still loading), so it keeps looking for a moment.
+  const whenLive = (el: Element, act: (live: HTMLElement) => void) => {
+    const path: number[] = [];
+    for (let node: Element = el; node !== container; node = node.parentElement!) {
+      path.unshift(Array.prototype.indexOf.call(node.parentElement!.children, node));
+    }
+    const { tagName, textContent } = el;
+    const until = performance.now() + 5000;
+    const look = () => {
+      let match: Element | undefined = next;
+      for (const i of path) match = match?.children[i];
+      if (match instanceof HTMLElement && match.tagName === tagName && match.textContent === textContent) act(match);
+      else if (performance.now() < until) setTimeout(look, 50);
+    };
+    look();
+  };
+
+  container.addEventListener(
+    "click",
+    (event) => {
+      const target = event.target as Element;
+      if (target.closest("a[href]")) return;
+      event.preventDefault();
+      event.stopPropagation();
+      // A click on an icon inside a button belongs to the button.
+      const control = target.closest("button, [role='button'], summary, label, input, select, textarea") ?? target;
+      swap();
+      if (container.contains(control) && control !== container) whenLive(control, (live) => live.click());
+    },
+    { capture: true },
+  );
+  container.addEventListener("focusin", (event) => {
+    const target = event.target as Element;
+    if (!target.matches("input, textarea, select, [contenteditable]")) return;
+    swap();
+    whenLive(target, (live) => live.focus());
+  });
+
+  const started = performance.now();
+  const swapWhenLoaded = () => {
+    if (swapped) return;
+    const loading = !next.hasChildNodes() || next.querySelector(".animate-pulse, .animate-spin");
+    if (loading && performance.now() - started < 4000) {
+      setTimeout(swapWhenLoaded, 50);
+      return;
+    }
+    if (next.hasChildNodes()) swap();
+    else setTimeout(swapWhenLoaded, 50);
+  };
+  swapWhenLoaded();
 }
