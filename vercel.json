@@ -1,4 +1,28 @@
 {
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "images": {
+    "sizes": [
+      384,
+      640,
+      828,
+      1080,
+      1200,
+      1920
+    ],
+    "formats": [
+      "image/avif",
+      "image/webp"
+    ],
+    "minimumCacheTTL": 2678400,
+    "remotePatterns": [
+      {
+        "protocol": "https",
+        "hostname": "mdkexfslutqzwoqfyxil.supabase.co",
+        "pathname": "/storage/v1/object/public/**"
+      }
+    ]
+  },
   "redirects": [
     {
       "source": "/aboutus",
@@ -12,8 +36,12 @@
       "destination": "/api/:path*"
     },
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
+      "source": "/:slug",
+      "destination": "/app"
+    },
+    {
+      "source": "/(auth|blog|page)/:rest*",
+      "destination": "/app"
     }
   ]
 }

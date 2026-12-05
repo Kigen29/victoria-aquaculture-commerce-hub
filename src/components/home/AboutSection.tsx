@@ -60,7 +60,7 @@ const AboutSection = () => {
               </div>
             </div>
             <Button asChild>
-              <Link to="/about">Learn More About Us</Link>
+              <Link to="/about">Our Story and Farm</Link>
             </Button>
           </div>
           

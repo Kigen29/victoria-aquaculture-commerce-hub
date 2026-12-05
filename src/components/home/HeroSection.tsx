@@ -18,7 +18,7 @@ const HeroSection = () => {
             <Link to="/shop">Shop Now</Link>
           </Button>
           <Button asChild size="lg" variant="outline" className="bg-transparent text-white border-white hover:bg-white/10">
-            <Link to="/about">Learn More</Link>
+            <Link to="/about">About Our Farm</Link>
           </Button>
         </div>
       </div>

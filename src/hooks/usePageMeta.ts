@@ -23,6 +23,7 @@ function setMeta(attr: "name" | "property", key: string, content: string) {
     document.head.appendChild(el);
   }
   el.setAttribute("content", content);
+  el.setAttribute("data-rh", "true"); // marks tags this hook manages, for scripts/prerender.mjs
 }
 
 function setCanonical(href: string) {
@@ -33,6 +34,7 @@ function setCanonical(href: string) {
     document.head.appendChild(el);
   }
   el.href = href;
+  el.setAttribute("data-rh", "true");
 }
 
 function trim(text: string, max = 155) {
@@ -50,7 +52,13 @@ export function usePageMeta({ title, description, image, noIndex = false }: Page
   const { pathname } = useLocation();
 
   useEffect(() => {
-    const fullTitle = !title ? `${BRAND} Limited - Premium Fish Products` : title.includes(BRAND) ? title : `${title} | ${BRAND}`;
+    // Google shows roughly 60 characters; add the brand only when the result still fits.
+    const branded = title ? `${title} | ${BRAND}` : "";
+    const fullTitle = !title
+      ? `Fresh Tilapia & Fish Delivered | ${BRAND}`
+      : title.includes(BRAND) || branded.length > 60
+        ? title
+        : branded;
     const path = pathname === "/" ? "/" : pathname.replace(/\/+$/, "");
     const url = `${SITE}${path}`;
     const img = image ? (image.startsWith("http") ? image : `${SITE}${image.startsWith("/") ? "" : "/"}${image}`) : DEFAULT_IMAGE;
