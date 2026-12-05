@@ -2,6 +2,7 @@
 import { Link } from "react-router-dom";
 import { Clock } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
+import { optimizeImage } from "@/lib/optimizeImage";
 
 interface BlogCardProps {
   id: string;
@@ -26,7 +27,7 @@ export const BlogCard = ({ slug, title, content, featuredImage, createdAt }: Blo
       {featuredImage && (
         <div className="aspect-video w-full overflow-hidden bg-muted">
           <img 
-            src={featuredImage} 
+            src={optimizeImage(featuredImage, 800)} 
             alt={title} 
             className="w-full h-full object-contain transition-transform hover:scale-105 duration-300"
           />

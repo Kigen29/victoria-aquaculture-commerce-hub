@@ -7,6 +7,8 @@ import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { ShoppingBag, Calendar, DollarSign, Package } from "lucide-react";
 import { format } from "date-fns";
+import { usePageMeta } from "@/hooks/usePageMeta";
+import { optimizeImage } from "@/lib/optimizeImage";
 
 type OrderHistoryItem = {
   order_id: string;
@@ -35,6 +37,7 @@ type Order = {
 };
 
 const Orders = () => {
+  usePageMeta({ title: "Your Orders", noIndex: true });
   const { user } = useAuth();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
@@ -167,7 +170,7 @@ const Orders = () => {
                         <div key={item.id} className="flex items-center gap-4 p-3 bg-gray-50 rounded-lg">
                           <div className="flex-shrink-0">
                             <img
-                              src={item.product_image_url || "/placeholder.svg"}
+                              src={optimizeImage(item.product_image_url, 200) || "/placeholder.svg"}
                               alt={item.product_name || "Product"}
                               className="w-12 h-12 object-cover rounded"
                             />

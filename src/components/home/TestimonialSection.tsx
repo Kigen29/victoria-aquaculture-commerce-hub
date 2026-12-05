@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { ArrowLeft, ArrowRight, Quote } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { optimizeImage } from "@/lib/optimizeImage";
 
 const testimonials = [
   {
@@ -60,7 +61,7 @@ const TestimonialSection = () => {
             <div className="text-center pt-10">
               <div className="w-20 h-20 mx-auto mb-4 rounded-full overflow-hidden border-4 border-white shadow-lg">
                 <img 
-                  src={currentTestimonial.image} 
+                  src={optimizeImage(currentTestimonial.image, 200)} 
                   alt={currentTestimonial.name} 
                   className="w-full h-full object-cover"
                 />

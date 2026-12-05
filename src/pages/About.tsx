@@ -5,8 +5,11 @@ import { Fish, Users, Shield, Target, Award, Leaf } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
+import { usePageMeta } from "@/hooks/usePageMeta";
+import { optimizeImage } from "@/lib/optimizeImage";
 
 const About = () => {
+  usePageMeta({ title: "About Us: Sustainable Fish Farming on Lake Victoria", description: "Learn how Lake Victoria Aquaculture farms tilapia sustainably on Lake Victoria and supplies quality fish to homes and businesses in Kenya." });
   const { data: products, isLoading } = useQuery({
     queryKey: ["about-page-images"],
     queryFn: async () => {
@@ -77,7 +80,7 @@ const About = () => {
                   <Skeleton className="w-full h-full" />
                 ) : (
                   <img 
-                    src={selectedImage?.image_url || "/placeholder.svg"} 
+                    src={optimizeImage(selectedImage?.image_url, 1000) || "/placeholder.svg"} 
                     alt={selectedImage?.name || "Lake Victoria Aquaculture"} 
                     className="w-full h-full object-cover"
                   />

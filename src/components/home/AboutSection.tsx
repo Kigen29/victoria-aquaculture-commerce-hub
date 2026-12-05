@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
+import { optimizeImage } from "@/lib/optimizeImage";
 
 const AboutSection = () => {
   const { data: products, isLoading } = useQuery({
@@ -69,7 +70,7 @@ const AboutSection = () => {
                 <Skeleton className="w-full h-full" />
               ) : (
                 <img 
-                  src={selectedImage?.image_url || "/placeholder.svg"} 
+                  src={optimizeImage(selectedImage?.image_url, 1000) || "/placeholder.svg"} 
                   alt={selectedImage?.name || "Lake Victoria Aquaculture"} 
                   className="w-full h-full object-cover"
                 />

@@ -4,8 +4,10 @@ import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Home } from "lucide-react";
 import PageLayout from "@/components/layout/PageLayout";
+import { usePageMeta } from "@/hooks/usePageMeta";
 
 export default function NotFound() {
+  usePageMeta({ title: "Page Not Found", noIndex: true });
   // Scroll to top on page load
   useEffect(() => {
     window.scrollTo(0, 0);

@@ -10,8 +10,10 @@ import { Badge } from "@/components/ui/badge";
 import { PaymentRecovery } from "@/components/payment/PaymentRecovery";
 import { useCart } from "@/context/CartContext";
 import { toast } from "sonner";
+import { usePageMeta } from "@/hooks/usePageMeta";
 
 export default function OrderSuccess() {
+  usePageMeta({ title: "Order Confirmed", noIndex: true });
   const location = useLocation();
   const navigate = useNavigate();
   const searchParams = new URLSearchParams(location.search);

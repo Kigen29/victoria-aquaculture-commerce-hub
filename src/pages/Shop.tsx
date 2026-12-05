@@ -10,8 +10,10 @@ import { Search } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Tables } from "@/integrations/supabase/types";
 import PageLayout from "@/components/layout/PageLayout";
+import { usePageMeta } from "@/hooks/usePageMeta";
 
 export default function Shop() {
+  usePageMeta({ title: "Shop Fresh Fish Online", description: "Order fresh and frozen tilapia, fillets and fish products from Lake Victoria Aquaculture, with delivery across Kenya." });
   const { profile } = useAuth();
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState<string>("");

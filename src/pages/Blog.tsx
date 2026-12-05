@@ -2,8 +2,10 @@
 import { useEffect } from "react";
 import PageLayout from "@/components/layout/PageLayout";
 import { BlogList } from "@/components/blog/BlogList";
+import { usePageMeta } from "@/hooks/usePageMeta";
 
 const Blog = () => {
+  usePageMeta({ title: "Blog: Fish Farming, Nutrition & Recipes", description: "News, recipes and insights on sustainable fish farming, aquaculture and nutrition from Lake Victoria Aquaculture in Kenya." });
   // Scroll to top on page load
   useEffect(() => {
     window.scrollTo(0, 0);

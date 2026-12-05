@@ -2,8 +2,10 @@
 import { useEffect } from "react";
 import PageLayout from "@/components/layout/PageLayout";
 import ContactSection from "@/components/home/ContactSection";
+import { usePageMeta } from "@/hooks/usePageMeta";
 
 const Contact = () => {
+  usePageMeta({ title: "Contact Us", description: "Get in touch with Lake Victoria Aquaculture for orders, bulk supply and delivery questions. Call, email or send us a message." });
   // Scroll to top on page load
   useEffect(() => {
     window.scrollTo(0, 0);

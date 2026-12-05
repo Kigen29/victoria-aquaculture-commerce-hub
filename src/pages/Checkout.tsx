@@ -12,6 +12,8 @@ import { SimpleAddressInput } from "@/components/checkout/SimpleAddressInput";
 import { EnhancedDeliveryFeeDisplay } from "@/components/checkout/EnhancedDeliveryFeeDisplay";
 import PesapalPaymentFrame from "@/components/checkout/PesapalPaymentFrame";
 import { Loader2 } from "lucide-react";
+import { usePageMeta } from "@/hooks/usePageMeta";
+import { optimizeImage } from "@/lib/optimizeImage";
 
 // Fish and chicken images to use as fallbacks
 const fishImages = [
@@ -44,6 +46,7 @@ const getProductImage = (product: any) => {
 };
 
 export default function Checkout() {
+  usePageMeta({ title: "Checkout", noIndex: true });
   const { cartItems, getCartTotal, clearCart } = useCart();
   const { user, profile } = useAuth();
   const navigate = useNavigate();
@@ -407,7 +410,7 @@ export default function Checkout() {
                       <div className="flex items-center">
                         <div className="w-10 h-10 mr-2">
                           <img 
-                            src={getProductImage(product)} 
+                            src={optimizeImage(getProductImage(product), 300)} 
                             alt={product.name} 
                             className="w-full h-full object-cover rounded"
                           />
