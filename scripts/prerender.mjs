@@ -55,8 +55,12 @@ const TYPES = {
 
 // Serves dist like the host would, except that every page request gets the original shell,
 // never a file this script has already written.
+const decode = (p) => {
+  try { return decodeURIComponent(p); } catch { return null; } // e.g. a CMS link to "/%"
+};
 const server = createServer((req, res) => {
-  const path = decodeURIComponent(new URL(req.url, "http://x").pathname);
+  const path = decode(new URL(req.url, "http://x").pathname);
+  if (path === null) { res.writeHead(400); res.end(); return; }
   const file = normalize(join(DIST, path));
   const ext = extname(file).toLowerCase();
   if (ext && ext !== ".html" && file.startsWith(normalize(DIST)) && existsSync(file) && statSync(file).isFile()) {
@@ -109,14 +113,14 @@ function seeds() {
 }
 
 const clean = (p) => (p.length > 1 ? p.replace(/\/+$/, "") : p);
-const skip = (p) => exclude.some((r) => r.test(p)) || extname(p) !== "";
+const skip = (p) => decode(p) === null || exclude.some((r) => r.test(p)) || extname(p) !== "";
 
 // Tags the app manages (react-helmet-async marks them data-rh) replace the shell's copies.
 // Shell tags the page did not set (og:site_name, og:type, ...) are kept.
 function compose({ title, head, body }, path) {
   let html = shell.replace(/<title>[\s\S]*?<\/title>\s*/i, "");
   html = html.replace(/<meta\s+(name|property)="([^"]+)"[^>]*>\s*/gi, (tag, attr, key) =>
-    head.includes(`${attr}="${key}"`) ? "" : tag,
+    head.includes(`name="${key}"`) || head.includes(`property="${key}"`) ? "" : tag,
   );
   if (head.includes('rel="canonical"')) html = html.replace(/<link\s+rel="canonical"[^>]*>\s*/gi, "");
   const esc = title.replace(/&/g, "&amp;").replace(/</g, "&lt;");
@@ -126,13 +130,40 @@ function compose({ title, head, body }, path) {
   return html.replace(/<div id="root"><\/div>/, `<div id="root" data-prerendered="${path}">${body}</div>`);
 }
 
+const TRACKERS = /google-analytics|googletagmanager|va\.vercel-scripts|\/_vercel\/insights|\/_vercel\/speed-insights|gpteng\.co|clarity\.ms|facebook\.net/;
+
+// Loopback, private, link-local and cloud-metadata addresses, and internal-only names.
+function isInternal(url) {
+  let host;
+  try { host = new URL(url).hostname.replace(/^\[|\]$/g, "").toLowerCase(); } catch { return true; }
+  if (host === "localhost" || host.endsWith(".localhost") || host.endsWith(".internal") || host.endsWith(".local")) return true;
+  const v4 = host.match(/^(\d+)\.(\d+)\.(\d+)\.(\d+)$/);
+  if (v4) {
+    const [a, b] = [+v4[1], +v4[2]];
+    return a === 0 || a === 10 || a === 127 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127);
+  }
+  // IPv6 literals: loopback, unspecified, unique-local (fc00::/7), link-local (fe80::/10)
+  return host.includes(":") && (host === "::1" || host === "::" || /^f[cd]/.test(host) || /^fe[89ab]/.test(host));
+}
+
 async function render(path, wait = 15000) {
   const page = await browser.newPage();
   try {
     await page.setViewport({ width: 1280, height: 900 });
-    // Analytics and the like would count the build as a visit
+    // Analytics would count the build as a visit. Content (CMS pages, blog posts) can embed
+    // any URL, so never let the build machine request internal or private addresses.
     await page.setRequestInterception(true);
-    page.on("request", (r) => (/google-analytics|googletagmanager|va\.vercel-scripts|\/_vercel\/|gpteng\.co|clarity\.ms|facebook\.net/.test(r.url()) ? r.abort() : r.continue()));
+    page.on("request", (r) => {
+      const url = r.url();
+      if (url.startsWith(origin) || url.startsWith("data:") || url.startsWith("blob:")) return r.continue();
+      if (TRACKERS.test(url) || isInternal(url)) return r.abort();
+      return r.continue();
+    });
+    // A page whose data failed to load would be frozen as an error page; skip it instead.
+    let dataFailed = false;
+    const isData = (r) => ["fetch", "xhr"].includes(r.resourceType()) && !TRACKERS.test(r.url());
+    page.on("requestfailed", (r) => { if (isData(r) && !isInternal(r.url())) dataFailed = true; });
+    page.on("response", (res) => { if (isData(res.request()) && res.status() >= 500) dataFailed = true; });
     await page.goto(origin + path, { waitUntil: "networkidle0", timeout: 45000 });
     const ready = await page
       .waitForFunction(
@@ -151,7 +182,7 @@ async function render(path, wait = 15000) {
         .filter((u) => u.origin === location.origin)
         .map((u) => u.pathname);
       return { title: document.title, head, body: root ? root.innerHTML : "", links, finalPath: location.pathname };
-    }).then((r) => ({ ...r, ready }));
+    }).then((r) => ({ ...r, ready, dataFailed }));
   } finally {
     await page.close();
   }
@@ -182,6 +213,7 @@ async function attempt(path, retry) {
     const r = await render(path, retry ? 40000 : 15000);
     r.links.forEach(enqueue);
     if (!r.ready) { retry ? failed.push(`${path} (still loading after 40s)`) : slow.push(path); return; }
+    if (r.dataFailed) { retry ? failed.push(`${path} (a data request failed)`) : slow.push(path); return; }
     if (r.title.includes(notFoundTitle)) { failed.push(`${path} (renders not-found)`); return; }
     if (clean(r.finalPath) !== path) { enqueue(r.finalPath); return; } // client redirect
     if (!r.body.trim()) { failed.push(`${path} (rendered nothing)`); return; }
@@ -200,7 +232,7 @@ while (queue.length) await attempt(queue.shift(), false); // links found by the 
 
 try {
   const r = await render("/__prerender-not-found__");
-  if (r.body.trim()) writeFileSync(join(DIST, "404.html"), compose(r, "/404"));
+  if (r.body.trim()) writeFileSync(join(DIST, "404.html"), compose(r, "*"));
 } catch (err) {
   console.warn(`prerender: 404 page not rendered (${err.message})`);
 }
