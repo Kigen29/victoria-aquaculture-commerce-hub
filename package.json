@@ -94,5 +94,8 @@
       "^/aboutus$"
     ],
     "notFoundTitle": "Page Not Found"
+  },
+  "overrides": {
+    "tar": "^8.1.3"
   }
 }
