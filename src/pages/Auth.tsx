@@ -10,8 +10,10 @@ import { FcGoogle } from "react-icons/fc";
 import { Navigate } from "react-router-dom";
 import { toast } from "sonner";
 import { validateEmail, validatePhoneNumber, sanitizeInput } from "@/lib/security-utils";
+import { usePageMeta } from "@/hooks/usePageMeta";
 
 export default function Auth() {
+  usePageMeta({ title: "Sign In", noIndex: true });
   const { user, signIn, signUp, signInWithGoogle, loading } = useAuth();
 
   // Scroll to top on page load

@@ -6,6 +6,7 @@ import { ShoppingCart } from "lucide-react";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { Tables } from "@/integrations/supabase/types";
 import { useCart } from "@/context/CartContext";
+import { optimizeImage } from "@/lib/optimizeImage";
 
 type ProductProps = {
   product: Tables<"products">;
@@ -63,7 +64,7 @@ export function ProductCard({ product }: ProductProps) {
       <div className="relative">
         <AspectRatio ratio={4/3}>
           <img
-            src={getProductImage()}
+            src={optimizeImage(getProductImage(), 600)}
             alt={product.name}
             className="object-cover w-full h-full transition-transform duration-300 hover:scale-105"
           />

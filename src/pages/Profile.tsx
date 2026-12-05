@@ -9,6 +9,7 @@ import { User, Mail, Phone, MapPin, Edit3 } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { validateEmail, validatePhoneNumber, sanitizeInput } from "@/lib/security-utils";
 import { toast } from "sonner";
+import { usePageMeta } from "@/hooks/usePageMeta";
 
 type ProfileFormData = {
   full_name: string;
@@ -17,6 +18,7 @@ type ProfileFormData = {
 };
 
 const Profile = () => {
+  usePageMeta({ title: "Your Profile", noIndex: true });
   const { user, profile, updateProfile, loading } = useAuth();
   const [isEditing, setIsEditing] = useState(false);
 

@@ -3,8 +3,10 @@ import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/components/ui/sonner";
+import { usePageMeta } from "@/hooks/usePageMeta";
 
 export default function AuthCallback() {
+  usePageMeta({ title: "Signing In", noIndex: true });
   const navigate = useNavigate();
 
   useEffect(() => {

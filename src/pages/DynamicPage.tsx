@@ -14,6 +14,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { AlertCircle } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { formatDistanceToNow } from "date-fns";
+import { usePageMeta } from "@/hooks/usePageMeta";
 
 interface PageContent {
   id: string;
@@ -30,6 +31,7 @@ const DynamicPage = () => {
   const [pageContent, setPageContent] = useState<PageContent | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  usePageMeta({ title: pageContent?.title ?? (error ? "Page Not Found" : undefined), description: pageContent?.meta_description, noIndex: Boolean(error) });
 
   useEffect(() => {
     const fetchPageContent = async () => {
@@ -56,19 +58,6 @@ const DynamicPage = () => {
           setError("Page not found");
         } else {
           setPageContent(data);
-          // Update page title and meta description
-          document.title = `${data.title} | Lake Victoria Aquaculture`;
-          
-          // Update meta description
-          const metaDescription = document.querySelector('meta[name="description"]');
-          if (metaDescription) {
-            metaDescription.setAttribute("content", data.meta_description || "");
-          } else {
-            const meta = document.createElement("meta");
-            meta.name = "description";
-            meta.content = data.meta_description || "";
-            document.head.appendChild(meta);
-          }
         }
       } catch (err) {
         setError("An unexpected error occurred");

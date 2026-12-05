@@ -6,6 +6,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { ArrowLeft, Calendar, Share2 } from "lucide-react";
 import { format } from "date-fns";
 import { Skeleton } from "@/components/ui/skeleton";
+import { usePageMeta } from "@/hooks/usePageMeta";
+import { optimizeImage } from "@/lib/optimizeImage";
 
 interface BlogPost {
   id: string;
@@ -22,6 +24,7 @@ const BlogPost = () => {
   const [post, setPost] = useState<BlogPost | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  usePageMeta({ title: post?.title ?? "Blog", description: post?.content, image: post?.featured_image });
 
   useEffect(() => {
     const fetchPost = async () => {
@@ -146,7 +149,7 @@ const BlogPost = () => {
           {post.featured_image && (
             <div className="mb-8">
               <img 
-                src={post.featured_image} 
+                src={optimizeImage(post.featured_image, 1400)} 
                 alt={post.title} 
                 className="w-full h-auto rounded-lg shadow-md"
               />

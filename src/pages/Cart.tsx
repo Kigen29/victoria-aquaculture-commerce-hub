@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
+import { usePageMeta } from "@/hooks/usePageMeta";
+import { optimizeImage } from "@/lib/optimizeImage";
 
 // Fish and chicken images to use as fallbacks
 const fishImages = [
@@ -48,6 +50,7 @@ const getProductImage = (product: any) => {
 };
 
 export default function Cart() {
+  usePageMeta({ title: "Your Cart", noIndex: true });
   const { cartItems, updateQuantity, removeFromCart, getCartTotal } = useCart();
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -94,7 +97,7 @@ export default function Cart() {
                   >
                   <div className="sm:w-24 h-24 w-full">
                     <img 
-                      src={getProductImage(product)} 
+                      src={optimizeImage(getProductImage(product), 300)} 
                       alt={product.name}
                       className="w-full h-full object-cover rounded-md"
                     />

@@ -1,5 +1,11 @@
-
 {
+  "redirects": [
+    {
+      "source": "/aboutus",
+      "destination": "/about",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/:path*",

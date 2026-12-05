@@ -6,13 +6,14 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ShoppingCart } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Tables } from "@/integrations/supabase/types";
+import { optimizeImage } from "@/lib/optimizeImage";
 
 const ProductCard = ({ product }: { product: Tables<"products"> }) => {
   return (
     <div className="glass-card card-hover overflow-hidden flex flex-col h-full">
       <div className="relative h-60 w-full overflow-hidden">
         <img 
-          src={product.image_url || "/placeholder.svg"} 
+          src={optimizeImage(product.image_url, 600) || "/placeholder.svg"} 
           alt={product.name} 
           className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
         />
