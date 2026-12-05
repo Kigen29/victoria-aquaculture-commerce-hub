@@ -6,7 +6,12 @@ const BRAND = "Lake Victoria Aquaculture";
 const DEFAULT_IMAGE = `${SITE}/lovable-uploads/Lake_Victoria_Aquaculture_Logo-removebg-preview.png`;
 
 interface PageMeta {
-  /** Page-specific title; the brand is appended unless it is already there. */
+  /**
+   * Page-specific title; the brand is appended when the result still fits. Leave it undefined
+   * while the page's data is loading: the title, description and social tags already in place
+   * are kept until it arrives, instead of flashing a default title. The canonical URL and
+   * robots tag are updated at once either way.
+   */
   title?: string;
   /** Up to ~155 characters; longer text is trimmed at a word boundary. */
   description?: string;
@@ -52,22 +57,22 @@ export function usePageMeta({ title, description, image, noIndex = false }: Page
   const { pathname } = useLocation();
 
   useEffect(() => {
-    // Google shows roughly 60 characters; add the brand only when the result still fits.
-    const branded = title ? `${title} | ${BRAND}` : "";
-    const fullTitle = !title
-      ? `Fresh Tilapia & Fish Delivered | ${BRAND}`
-      : title.includes(BRAND) || branded.length > 60
-        ? title
-        : branded;
+    // Tags that depend only on the URL are set at once, so a page never keeps the previous
+    // route's canonical URL or robots directive while its data loads.
     const path = pathname === "/" ? "/" : pathname.replace(/\/+$/, "");
     const url = `${SITE}${path}`;
+    setCanonical(url);
+    setMeta("property", "og:url", url);
+    setMeta("name", "robots", noIndex ? "noindex, follow" : "index, follow");
+    if (!title) return; // the rest waits for the page's data
+
+    // Google shows roughly 60 characters; add the brand only when the result still fits.
+    const branded = `${title} | ${BRAND}`;
+    const fullTitle = title.includes(BRAND) || branded.length > 60 ? title : branded;
     const img = image ? (image.startsWith("http") ? image : `${SITE}${image.startsWith("/") ? "" : "/"}${image}`) : DEFAULT_IMAGE;
 
     document.title = fullTitle;
-    setCanonical(url);
-    setMeta("name", "robots", noIndex ? "noindex, follow" : "index, follow");
     setMeta("property", "og:title", fullTitle);
-    setMeta("property", "og:url", url);
     setMeta("property", "og:image", img);
     setMeta("name", "twitter:title", fullTitle);
     setMeta("name", "twitter:image", img);

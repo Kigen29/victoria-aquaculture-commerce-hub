@@ -38,9 +38,9 @@ export const BlogCard = ({ slug, title, content, featuredImage, createdAt }: Blo
           <Clock className="h-4 w-4 mr-1" />
           <span>{formattedDate}</span>
         </div>
-        <h3 className="text-xl font-bold mb-2 text-aqua-800 line-clamp-2">
+        <h2 className="text-xl font-bold mb-2 text-aqua-800 line-clamp-2">
           {title}
-        </h3>
+        </h2>
         <p className="text-gray-600 mb-4 line-clamp-3">
           {excerpt}
         </p>
@@ -48,8 +48,8 @@ export const BlogCard = ({ slug, title, content, featuredImage, createdAt }: Blo
           to={`/blog/${slug}`} 
           className="inline-flex items-center text-lake-600 font-medium hover:text-lake-800"
         >
-          Read More
-          <svg className="w-4 h-4 ml-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          Read More<span className="sr-only"> about {title}</span>
+          <svg className="w-4 h-4 ml-1" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M5 12h14M12 5l7 7-7 7" />
           </svg>
         </Link>

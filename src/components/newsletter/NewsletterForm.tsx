@@ -59,7 +59,7 @@ export const NewsletterForm = () => {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-3">
-      <h3 className="text-lg font-semibold mb-2">Subscribe to our Newsletter</h3>
+      <h2 className="text-lg font-semibold mb-2">Subscribe to our Newsletter</h2>
       <p className="text-sm text-gray-300 mb-2">
         Get the latest updates on new products, special offers, and more.
       </p>

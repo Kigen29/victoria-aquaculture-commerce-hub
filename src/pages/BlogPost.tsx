@@ -24,9 +24,11 @@ const BlogPost = () => {
   const [post, setPost] = useState<BlogPost | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  usePageMeta({ title: post?.title ?? "Blog", description: post?.content, image: post?.featured_image });
+  usePageMeta({ title: post?.title ?? (error ? "Blog" : undefined), description: post?.content, image: post?.featured_image });
 
   useEffect(() => {
+    // A response for a post the visitor has already left must not overwrite the current one.
+    let current = true;
     const fetchPost = async () => {
       if (!slug) return;
 
@@ -38,6 +40,7 @@ const BlogPost = () => {
           .eq("published", true)
           .single();
 
+        if (!current) return;
         if (error) throw error;
         if (!data) {
           navigate("/blog", { replace: true });
@@ -46,15 +49,19 @@ const BlogPost = () => {
         
         setPost(data);
       } catch (err) {
+        if (!current) return;
         console.error("Error fetching blog post:", err);
         setError("Failed to load blog post. Please try again later.");
       } finally {
-        setLoading(false);
+        if (current) setLoading(false);
       }
     };
 
     fetchPost();
     window.scrollTo(0, 0);
+    return () => {
+      current = false;
+    };
   }, [slug, navigate]);
 
   const handleShare = () => {
