@@ -15,6 +15,7 @@ import OrderSuccess from "./pages/OrderSuccess";
 import Blog from "./pages/Blog";
 import BlogPost from "./pages/BlogPost";
 import About from "./pages/About";
+import FreshFishNairobi from "./pages/FreshFishNairobi";
 import Contact from "./pages/Contact";
 import Profile from "./pages/Profile";
 import Orders from "./pages/Orders";
@@ -53,6 +54,7 @@ const App = () => (
               <Route path="/shop" element={<Shop />} />
               <Route path="/cart" element={<Cart />} />
               <Route path="/blog" element={<Blog />} />
+              <Route path="/fresh-fish-nairobi" element={<FreshFishNairobi />} />
               <Route path="/blog/:slug" element={<BlogPost />} />
               <Route path="/about" element={<About />} />
               <Route path="/aboutus" element={<About />} />

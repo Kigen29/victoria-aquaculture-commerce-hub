@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -80,6 +81,13 @@ export default function Shop() {
           </div>
         </div>
         
+        <h2 className="text-xl font-semibold mb-4">
+          Fresh fish, chicken and eggs, delivered in Nairobi.{" "}
+          <Link to="/fresh-fish-nairobi" className="text-base font-normal text-lake-700 underline">
+            How delivery works
+          </Link>
+        </h2>
+
         {/* Search bar */}
         <div className="mb-6">
           <div className="relative max-w-md">

@@ -70,6 +70,11 @@ const Footer = () => {
                 </Link>
               </li>
               <li>
+                <Link to="/fresh-fish-nairobi" className="text-gray-300 hover:text-white">
+                  Fresh Fish in Nairobi
+                </Link>
+              </li>
+              <li>
                 <Link to="/contact" className="text-gray-300 hover:text-white">
                   Contact
                 </Link>

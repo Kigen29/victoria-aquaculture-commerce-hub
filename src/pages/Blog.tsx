@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 
 import { useEffect } from "react";
 import PageLayout from "@/components/layout/PageLayout";
@@ -24,6 +25,26 @@ const Blog = () => {
       </div>
 
       {/* Blog content */}
+      <div className="container pt-12">
+        <div className="mx-auto max-w-3xl text-center text-gray-700 leading-relaxed space-y-3">
+          <p>
+            Stories from our fish farm on Lake Victoria: how we raise tilapia sustainably, what goes into a healthy diet, and
+            simple ways to cook fish, chicken and eggs at home. We write for families and for the restaurants and hotels we
+            supply.
+          </p>
+          <p>
+            Looking for fish today? Read{" "}
+            <Link to="/fresh-fish-nairobi" className="text-lake-700 underline">
+              where to buy fresh fish in Nairobi
+            </Link>{" "}
+            or go straight to the{" "}
+            <Link to="/shop" className="text-lake-700 underline">
+              shop
+            </Link>
+            .
+          </p>
+        </div>
+      </div>
       <div className="container py-16">
         <BlogList />
       </div>

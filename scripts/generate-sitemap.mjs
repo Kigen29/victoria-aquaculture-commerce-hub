@@ -10,9 +10,10 @@ const STATIC = [
   { path: "/about", changefreq: "monthly", priority: "0.7" },
   { path: "/blog", changefreq: "weekly", priority: "0.7" },
   { path: "/contact", changefreq: "yearly", priority: "0.6" },
+  { path: "/fresh-fish-nairobi", changefreq: "monthly", priority: "0.8" },
 ];
 // Routes the app owns; a CMS page with one of these slugs is never reachable at /:slug.
-const RESERVED = new Set(["auth", "shop", "cart", "blog", "about", "aboutus", "contact", "checkout", "order-success", "profile", "orders", "page"]);
+const RESERVED = new Set(["auth", "shop", "cart", "blog", "about", "aboutus", "contact", "checkout", "order-success", "profile", "orders", "page", "fresh-fish-nairobi"]);
 
 const client = readFileSync(new URL("../src/integrations/supabase/client.ts", import.meta.url), "utf8");
 const url = client.match(/SUPABASE_URL = "([^"]+)"/)?.[1];
